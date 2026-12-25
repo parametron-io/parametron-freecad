@@ -168,6 +168,55 @@ targets relative to the source document while the normal executor materializes
 the source at `source/<basename>`. The blocker is part of the Engine proof
 report and is not hidden or replaced by a FreeCAD-only acceptance check.
 
+## Complete Engine real-FreeCAD rehearsal
+
+The Engine repository owns the complete real-FreeCAD rehearsal procedure and its
+report validator. This repository supplies the production `parametron-freecad`
+launcher and the committed capture fixtures it consumes; no FreeCAD source
+change is required to run it.
+
+From a sibling `parametron-engine` checkout, with Nix available and the
+`parametron-freecad` Git LFS fixtures fetched:
+
+```bash
+nix develop --command python3 scripts/cad_runtime_integration_proof.py \
+  --mode complete-real \
+  --freecad-repo ../parametron-freecad \
+  --workspace /tmp/parametron-complete-rehearsal \
+  --report /tmp/parametron-complete-rehearsal/proof-report.json
+```
+
+The wrapper builds the production launcher, requires a `smoke` payload with
+host `freecadcmd` and FreeCAD `1.1.4`, invokes
+`TestRealFreeCADCompleteRehearsal`, and validates the Engine
+`complete-rehearsal-report.json` under `realCompleteRehearsal`. FreeCAD
+exercises are run through the normal Engine project-mode path against fresh
+staged copies of these committed fixtures:
+
+| Fixture source (FreeCAD repo) | Used for |
+|:------------------------------|:---------|
+| `tests/fixtures/canonical_lifecycle/input/cube.FCStd` | Canonical lifecycle, let/parameter/target execution, zero-drawing capture, and real unsafe Sketch deletion/document-open failure rehearsal (staged derived negative copies only). |
+| `tests/fixtures/metadata_mutation/input/metadata-coexistence.FCStd` | Target-scoped metadata coexistence (six existing properties across string/boolean/number/integer), parameter/target coexistence, and real missing/unsupported/read-only metadata failures. |
+| `tests/fixtures/capture_drawings/single-page.FCStd` | Single-sheet embedded drawing capture semantics. |
+| `tests/fixtures/capture_drawings/multiple-pages.FCStd` | Multi-sheet ordered drawing capture and multiple-drawing semantic relationships. |
+
+The rehearsal proves real FreeCAD mutation/observation success and failure
+ownership: Engine authors requests and performs verification; FreeCAD mutates
+only existing native properties, observables and raw evidence, and reports
+failures at typed stages (`metadata`, `deletion`, `document_open`). It preserves
+source and attempt bytes on failure and does not create metadata.
+
+Non-claims: persisted `.FCStd` archive bytes are not deterministic and are not
+compared byte-for-byte; FreeCAD v1.0 capture is embedded drawing topology only,
+so separate-resource drawing capture, drawing layout automation, and PDF/SVG/PNG
+or STEP export semantics are not proven; raw native reference traversal may
+mention native TechDraw objects while semantic `drw.*`/`sht.*` identities stay
+out of runtime contracts and normalized records; representative real failures do
+not establish exhaustive native failure conformance. See the Engine repository's
+`docs/development/complete-rehearsal.md` and the public
+[Complete real rehearsal](https://github.com/parametron-io/parametron-docs/blob/main/docs/engine/adapters/freecad/complete-rehearsal.md)
+page for the exact scenario and failure matrix.
+
 ## Capture authoring tests
 
 Capture authoring is covered by GUI-free contract, discovery, semantic-map, and

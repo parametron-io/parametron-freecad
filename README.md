@@ -174,6 +174,19 @@ regenerates a representative capture and proves the Engine CLI accepts it
 through normal project-mode validation without structural repair; see
 [docs/test-matrix.md](docs/test-matrix.md).
 
+The production `parametron-freecad` launcher and the committed real capture
+fixtures are also consumed by Engine's opt-in complete real-FreeCAD rehearsal
+(`parametron-engine` `scripts/cad_runtime_integration_proof.py --mode complete-real`).
+Against FreeCAD 1.1.4 it proves normal Engine → FreeCAD
+lifecycle/parameter/target execution, target-scoped metadata mutation and
+observation, embedded technical drawing capture semantics, observation/reference
+evidence, and representative metadata/unsafe-deletion/document-open failures.
+Engine keeps verification and normalized-record ownership; persisted `.FCStd`
+archive bytes are not claimed byte-identical across runs, and drawing layout or
+derived export automation remains out of scope. See
+[Complete real rehearsal](https://github.com/parametron-io/parametron-docs/blob/main/docs/engine/adapters/freecad/complete-rehearsal.md)
+and [tests/README.md](tests/README.md) for provenance and non-claims.
+
 ## Current limitations
 
 - Supported occurrence scope is the direct `Assembly::AssemblyObject.Group`
@@ -307,6 +320,7 @@ documentation is maintained in `parametron-docs`:
 - [FreeCAD adapter architecture](https://github.com/parametron-io/parametron-docs/blob/main/docs/engine/adapters/freecad/architecture.md)
 - [FreeCAD runtime](https://github.com/parametron-io/parametron-docs/blob/main/docs/engine/adapters/freecad/runtime.md)
 - [FreeCAD capture authoring](https://github.com/parametron-io/parametron-docs/blob/main/docs/engine/adapters/freecad/authoring-capture.md)
+- [Complete real rehearsal](https://github.com/parametron-io/parametron-docs/blob/main/docs/engine/adapters/freecad/complete-rehearsal.md)
 - [FreeCAD contracts](https://github.com/parametron-io/parametron-docs/tree/main/docs/engine/adapters/freecad/contracts)
 - [Occurrence evidence](https://github.com/parametron-io/parametron-docs/blob/main/docs/engine/adapters/freecad/contracts/occurrence-evidence.md)
 - [Bounded fact evidence](https://github.com/parametron-io/parametron-docs/blob/main/docs/engine/adapters/freecad/contracts/fact-evidence.md)
