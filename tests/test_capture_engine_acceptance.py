@@ -323,7 +323,7 @@ def test_canonical_capture_is_accepted_by_engine(
     assert _sha256(source) == source_before
     assert _sha256(project / "prm.project.json") == mapping_before
 
-    capture, semantic, capture_bytes, _ = _load_outputs(project)
+    capture, semantic, capture_bytes, semantic_bytes = _load_outputs(project)
     CaptureDocument.from_mapping(capture)
     validate_capture_document(capture)
     validate_semantic_map(semantic)
@@ -334,6 +334,9 @@ def test_canonical_capture_is_accepted_by_engine(
     assert _committed_ids(capture) == _committed_ids(committed)
     assert capture["entities"]["drawings"] == []
     assert '"drawings":[]' in capture_bytes.decode("utf-8")
+    assert semantic_bytes == (
+        CANONICAL_PROJECT / "prm.semantic-map.json"
+    ).read_bytes()
 
     _engine_validate(engine_binary, project)
 
