@@ -227,6 +227,15 @@ class SemanticMapGenerationTests(unittest.TestCase):
             canonical_semantic_map_bytes(fixture),
         )
 
+    def test_generated_map_reproduces_committed_canonical_fixture(self) -> None:
+        fixture = _load_fixture(CANONICAL_FIXTURE)
+        generated = build_semantic_map(_selection_from_fixture(fixture))
+
+        self.assertEqual(
+            canonical_semantic_map_bytes(generated),
+            CANONICAL_FIXTURE.read_bytes(),
+        )
+
     def test_canonical_output_is_stable_and_compact(self) -> None:
         generated = build_semantic_map(_valid_selection())
 
@@ -418,6 +427,9 @@ class SemanticMapValidationTests(unittest.TestCase):
     def test_committed_metadata_fixture_is_valid(self) -> None:
         validate_semantic_map(_load_fixture(METADATA_FIXTURE))
 
+    def test_committed_canonical_fixture_is_valid(self) -> None:
+        validate_semantic_map(_load_fixture(CANONICAL_FIXTURE))
+
     def test_unknown_fields_are_rejected(self) -> None:
         cases = (
             (("extra",), 'root has unknown field "extra"'),
@@ -579,12 +591,18 @@ class SemanticMapValidationTests(unittest.TestCase):
         self._assert_problem(mapping, "nativeValueKinds must not be empty")
 
     def test_retired_properties_mutation_family_is_rejected(self) -> None:
-        canonical_fixture = _load_fixture(CANONICAL_FIXTURE)
+        mapping = copy.deepcopy(self.valid)
+        mapping["semanticToManifest"]["mutations"]["set_property"] = {
+            "manifestCollection": "partMutations.properties",
+            "targetField": "object",
+            "propertyField": "property",
+            "valueField": "value",
+        }
 
-        with self.assertRaises(SemanticMapContractError) as raised:
-            validate_semantic_map(canonical_fixture)
-
-        self.assertIn("partMutations.properties", str(raised.exception))
+        self._assert_problem(
+            mapping,
+            'manifestCollection "partMutations.properties" is not supported',
+        )
 
     def test_validation_is_deterministic(self) -> None:
         mapping = copy.deepcopy(self.valid)
