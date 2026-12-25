@@ -61,7 +61,7 @@ def test_engine_inputs_load_directly():
         'prm.export-manifest.json', 'prm.reference-traversal-request.json', 'prm.verification.json']
 
 
-def run_native(root, delete, ordinary=False):
+def run_native(root, delete, ordinary=False, quantity_parameters=False):
     host = shutil.which(os.environ.get('PARAMETRON_FREECAD_BIN', 'freecadcmd'))
     if host is None:
         if os.environ.get('PARAMETRON_FREECAD_STRICT_SMOKE') == '1':
@@ -87,11 +87,15 @@ def run_native(root, delete, ordinary=False):
         request = json.loads(path.read_text())
         request['observe']['targetState'] = False
         del request['observationContext']['targetState']
-        # The existing parameter observer supports scalars, not native Quantity.
-        # Geometry-driving lengths are independently inspected via .Value.
         request['observe']['parameters'] = True
-        request['observationContext']['parameters'] = [
-            {'id': 'varset-label', 'name': 'Label', 'groupName': 'VarSet'}]
+        if quantity_parameters:
+            request['observationContext']['parameters'] = [
+                {'id': f'par.root.varset.{name}', 'name': name, 'groupName': 'VarSet'}
+                for name in ('boxLength', 'boxWidth', 'boxHeight', 'holeDia', 'boxChamfer')
+            ]
+        else:
+            request['observationContext']['parameters'] = [
+                {'id': 'varset-label', 'name': 'Label', 'groupName': 'VarSet'}]
         path.write_text(json.dumps(request))
     process = subprocess.run([host, '-P', str(ROOT),
         str(ROOT / 'tests/freecad_canonical_lifecycle_runner.py'), f'--pass={root}'],
@@ -116,8 +120,26 @@ def run_native(root, delete, ordinary=False):
     assert observation['metadata'][0]['value'] == observed['workingCopy']['sha256']
     if ordinary:
         assert 'targetState' not in observation
-        assert observation['parameters'][0]['id'] == 'varset-label'
-        assert observation['parameters'][0]['value'] == 'box_body'
+        if quantity_parameters:
+            assert observation['parameters'] == [
+                {
+                    'id': f'par.root.varset.{name}',
+                    'name': name,
+                    'groupId': 'VarSet',
+                    'value': value,
+                    'valueKind': 'number',
+                }
+                for name, value in (
+                    ('boxLength', 80.0),
+                    ('boxWidth', 50.0),
+                    ('boxHeight', 60.0),
+                    ('holeDia', 18.0),
+                    ('boxChamfer', 5.0),
+                )
+            ]
+        else:
+            assert observation['parameters'][0]['id'] == 'varset-label'
+            assert observation['parameters'][0]['value'] == 'box_body'
     else:
         assert observation['targetState'] == {
             'suppression': [
@@ -154,3 +176,20 @@ def test_native_ordinary_execution_and_non_target_observation(tmp_path):
         run_native(tmp_path / 'ordinary', delete=False, ordinary=True)
     finally:
         assert SOURCE.read_bytes() == before
+
+
+def test_native_quantity_parameter_observation(tmp_path):
+    before = SOURCE.read_bytes()
+    try:
+        _, _, observed = run_native(
+            tmp_path / 'quantity-parameters',
+            delete=False,
+            ordinary=True,
+            quantity_parameters=True,
+        )
+    finally:
+        assert SOURCE.read_bytes() == before
+
+    parameters = {item['name']: item for item in observed['observation']['parameters']}
+    assert parameters['boxLength']['value'] == 80.0
+    assert parameters['boxLength']['valueKind'] == 'number'

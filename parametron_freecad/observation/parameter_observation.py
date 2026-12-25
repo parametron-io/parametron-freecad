@@ -160,24 +160,49 @@ def _read_property(obj: Any, name: str, group_name: str) -> Any:
         ) from cause
 
 
-def _derive_value_kind(value: Any, group_name: str, name: str) -> str:
+def _normalize_observed_value(
+    value: Any, group_name: str, name: str
+) -> tuple[Any, str | None]:
     if isinstance(value, bool):
-        return OBSERVED_PARAMETER_VALUE_KIND_BOOLEAN
+        return value, None
     if isinstance(value, int):
-        return OBSERVED_PARAMETER_VALUE_KIND_INTEGER
+        return value, None
     if isinstance(value, float):
         if not math.isfinite(value):
             raise ParameterObservationValueError(
                 f"property {name!r} on object {group_name!r} has a non-finite float "
                 f"value {value!r}; only finite floats are supported"
             )
-        return OBSERVED_PARAMETER_VALUE_KIND_NUMBER
+        return value, None
     if isinstance(value, str):
-        return OBSERVED_PARAMETER_VALUE_KIND_STRING
+        return value, None
+    if type(value).__name__ == "Quantity":
+        raw_value = getattr(value, "Value", None)
+        if isinstance(raw_value, (int, float)) and not isinstance(raw_value, bool):
+            normalized = float(raw_value)
+            if not math.isfinite(normalized):
+                raise ParameterObservationValueError(
+                    f"property {name!r} on object {group_name!r} has a non-finite "
+                    f"Quantity value {value!r}; only finite quantities are supported"
+                )
+            if normalized.is_integer():
+                return int(normalized), OBSERVED_PARAMETER_VALUE_KIND_NUMBER
+            return normalized, OBSERVED_PARAMETER_VALUE_KIND_NUMBER
     raise ParameterObservationValueError(
         f"property {name!r} on object {group_name!r} has an unsupported value type "
-        f"{type(value).__name__!r}; supported types are bool, int, finite float, str"
+        f"{type(value).__name__!r}; supported types are bool, int, finite float, "
+        "finite Quantity, str"
     )
+
+
+def _derive_value_kind(value: Any) -> str:
+    if isinstance(value, bool):
+        return OBSERVED_PARAMETER_VALUE_KIND_BOOLEAN
+    if isinstance(value, int):
+        return OBSERVED_PARAMETER_VALUE_KIND_INTEGER
+    if isinstance(value, float):
+        return OBSERVED_PARAMETER_VALUE_KIND_NUMBER
+    return OBSERVED_PARAMETER_VALUE_KIND_STRING
 
 
 # ---------------------------------------------------------------------------
@@ -205,13 +230,14 @@ def observe_requested_parameters(
         param_id, name, group_name = _validate_binding(index, binding)
         obj = _resolve_object(document, group_name)
         raw_value = _read_property(obj, name, group_name)
-        value_kind = _derive_value_kind(raw_value, group_name, name)
+        value, explicit_value_kind = _normalize_observed_value(raw_value, group_name, name)
+        value_kind = explicit_value_kind or _derive_value_kind(value)
         results.append(
             {
                 OBSERVED_PARAMETER_FIELD_ID: param_id,
                 OBSERVED_PARAMETER_FIELD_NAME: name,
                 OBSERVED_PARAMETER_FIELD_GROUP_ID: group_name,
-                OBSERVED_PARAMETER_FIELD_VALUE: raw_value,
+                OBSERVED_PARAMETER_FIELD_VALUE: value,
                 OBSERVED_PARAMETER_FIELD_VALUE_KIND: value_kind,
             }
         )

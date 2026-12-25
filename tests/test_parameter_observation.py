@@ -32,6 +32,11 @@ def _binding(param_id="p.length", name="Length", group_name="Spreadsheet"):
     return {"id": param_id, "name": name, "groupName": group_name}
 
 
+class Quantity:
+    def __init__(self, value):
+        self.Value = value
+
+
 class FakeObject:
     def __init__(self, **properties):
         object.__setattr__(self, "read_names", [])
@@ -225,6 +230,50 @@ class TestEnabledParameterObservation(_ObservationTestCase):
         ])
         self.assertIs(result[0]["value"], True)
         self.assertNotEqual(result[0]["valueKind"], "integer")
+
+
+    def test_quantity_values_are_normalized_to_finite_numbers(self):
+        document = FakeDocument({
+            "Params": FakeObject(
+                Length=Quantity(42.5),
+                Zero=Quantity(0.0),
+                Count=Quantity(7),
+            )
+        })
+        data = _verification([
+            _binding("p.length", "Length", "Params"),
+            _binding("p.zero", "Zero", "Params"),
+            _binding("p.count", "Count", "Params"),
+        ])
+
+        result = self.observe(document, data)
+
+        self.assertEqual([item["value"] for item in result], [42.5, 0, 7])
+        self.assertEqual(
+            [item["valueKind"] for item in result],
+            ["number", "number", "number"],
+        )
+        self.assertIs(type(result[0]["value"]), float)
+        self.assertIs(type(result[1]["value"]), int)
+        self.assertIs(type(result[2]["value"]), int)
+
+    def test_non_finite_or_malformed_quantity_values_raise_value_error(self):
+        cases = (
+            Quantity(float("nan")),
+            Quantity(float("inf")),
+            Quantity(float("-inf")),
+            Quantity(True),
+            Quantity("42"),
+            type("Quantity", (), {})(),
+        )
+        for value in cases:
+            with self.subTest(value=value):
+                document = FakeDocument({"Params": FakeObject(Value=value)})
+                with self.assertRaises(self.po.ParameterObservationValueError):
+                    self.observe(
+                        document,
+                        _verification([_binding(name="Value", group_name="Params")]),
+                    )
 
 
 class TestExactAccessBehavior(_ObservationTestCase):
