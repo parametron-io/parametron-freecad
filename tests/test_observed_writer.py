@@ -330,7 +330,7 @@ class TestCanonicalFileWriting(_WriterTestCase):
                 path,
                 observation_data={
                     "metadata": [
-                        dict(_metadata_item(), value="çağrı 東京"),
+                        dict(_metadata_item(), value="café 東京"),
                     ]
                 },
             )

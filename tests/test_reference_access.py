@@ -191,7 +191,7 @@ class TestReferenceResolution(unittest.TestCase):
             " leading-and-trailing ",
             "CaseSensitiveName",
             "casesensitivename",
-            "Bödy_Ünïcode_\u00e9",
+            "Café_Ünïcode_\u00e9",
             "App.Document.Sketch001",
         )
 

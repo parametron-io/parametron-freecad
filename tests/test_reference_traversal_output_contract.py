@@ -4615,7 +4615,7 @@ class ReferenceTraversalSemanticEdgeIdentityKeyTests(unittest.TestCase):
 
     def test_supplied_values_are_preserved_exactly(self) -> None:
         source = ("object", "Assembly Main.FCStd", "Source Object")
-        target = ("external_document", "parts/Bölüm.FCStd")
+        target = ("external_document", "parts/Teil.FCStd")
 
         key = self.build_edge_key(
             source_node_key=source,
@@ -4881,7 +4881,7 @@ class ReferenceTraversalSemanticEdgeIdentityNoNormalizationTests(unittest.TestCa
         self.assertNotEqual(forward_key, backward_key)
 
     def test_unicode_values_are_preserved(self) -> None:
-        source = ("object", "Bölüm.FCStd", "Gövde")
+        source = ("object", "Teil.FCStd", "Körper")
         target = ("document", "b.FCStd")
 
         key = self.build_edge_key(
@@ -4890,7 +4890,7 @@ class ReferenceTraversalSemanticEdgeIdentityNoNormalizationTests(unittest.TestCa
             kind="document_internal_reference",
         )
 
-        self.assertEqual(key[0], ("object", "Bölüm.FCStd", "Gövde"))
+        self.assertEqual(key[0], ("object", "Teil.FCStd", "Körper"))
 
     def test_spaces_inside_names_are_preserved(self) -> None:
         source = ("object", "Main Assembly.FCStd", "Source Object")
@@ -13128,7 +13128,7 @@ class ReferenceTraversalOutputSerializationTests(unittest.TestCase):
             id="node-alpha",
             kind=self.contract.REFERENCE_TRAVERSAL_NODE_KIND_DOCUMENT,
             state=self.contract.REFERENCE_TRAVERSAL_STATE_RESOLVED,
-            document_path="Sub Dir/assembly çağrı.FCStd",
+            document_path="Sub Dir/assembly café.FCStd",
             object_name=None,
             label=None,
             diagnostic=None,
@@ -13139,10 +13139,10 @@ class ReferenceTraversalOutputSerializationTests(unittest.TestCase):
             id="node-beta",
             kind=self.contract.REFERENCE_TRAVERSAL_NODE_KIND_OBJECT,
             state=self.contract.REFERENCE_TRAVERSAL_STATE_MISSING,
-            document_path="assembly çağrı.FCStd",
+            document_path="assembly café.FCStd",
             object_name="  Body 東京  ",
             label="Label With Spaces",
-            diagnostic="Inline Diagnostic çağrı",
+            diagnostic="Inline Diagnostic café",
         )
 
     def _edge_alpha(self):
@@ -13167,7 +13167,7 @@ class ReferenceTraversalOutputSerializationTests(unittest.TestCase):
         return _diagnostic(
             severity=self.contract.REFERENCE_TRAVERSAL_DIAGNOSTIC_SEVERITY_ERROR,
             code="alpha_code",
-            message="Alpha message çağrı",
+            message="Alpha message café",
             stage=None,
         )
 
@@ -13184,7 +13184,7 @@ class ReferenceTraversalOutputSerializationTests(unittest.TestCase):
             "boundary": self.contract.REFERENCE_TRAVERSAL_BOUNDARY_REFERENCE_TRAVERSAL_ENTRYPOINT,
             "operation": self.contract.REFERENCE_TRAVERSAL_OPERATION_REFERENCE_TRAVERSAL,
             "status": self.contract.REFERENCE_TRAVERSAL_STATUS_PARTIAL,
-            "source_document": "root çağrı.FCStd",
+            "source_document": "root café.FCStd",
             "nodes": [self._node_alpha(), self._node_beta()],
             "edges": [self._edge_alpha(), self._edge_beta()],
             "diagnostics": [self._diagnostic_alpha(), self._diagnostic_beta()],
@@ -13290,7 +13290,7 @@ class ReferenceTraversalOutputSerializationTests(unittest.TestCase):
         result = self.serialize(**self._kwargs())
         text = result.decode("utf-8")
 
-        self.assertIn("çağrı", text)
+        self.assertIn("café", text)
         self.assertIn("東京", text)
         self.assertNotIn("\\u", text)
 
@@ -13391,10 +13391,10 @@ class ReferenceTraversalOutputSerializationTests(unittest.TestCase):
             id="Node-ID-MixedCase",
             kind=self.contract.REFERENCE_TRAVERSAL_NODE_KIND_OBJECT,
             state=self.contract.REFERENCE_TRAVERSAL_STATE_RESOLVED,
-            document_path="Sub Dir/Assembly çağrı.FCStd",
+            document_path="Sub Dir/Assembly café.FCStd",
             object_name="  Body 東京  ",
             label="Label With Spaces",
-            diagnostic="Inline Diagnostic çağrı",
+            diagnostic="Inline Diagnostic café",
         )
         edge = _edge(
             source="Node-ID-MixedCase",
@@ -13406,7 +13406,7 @@ class ReferenceTraversalOutputSerializationTests(unittest.TestCase):
         diagnostic = _diagnostic(
             severity="Warning",
             code="Structured_Code",
-            message="Structured message with çağrı and 東京",
+            message="Structured message with café and 東京",
             stage="Request_Validation",
         )
 
@@ -13417,11 +13417,11 @@ class ReferenceTraversalOutputSerializationTests(unittest.TestCase):
 
         self.assertEqual(decoded["nodes"][0]["id"], "Node-ID-MixedCase")
         self.assertEqual(
-            decoded["nodes"][0]["documentPath"], "Sub Dir/Assembly çağrı.FCStd"
+            decoded["nodes"][0]["documentPath"], "Sub Dir/Assembly café.FCStd"
         )
         self.assertEqual(decoded["nodes"][0]["objectName"], "  Body 東京  ")
         self.assertEqual(decoded["nodes"][0]["label"], "Label With Spaces")
-        self.assertEqual(decoded["nodes"][0]["diagnostic"], "Inline Diagnostic çağrı")
+        self.assertEqual(decoded["nodes"][0]["diagnostic"], "Inline Diagnostic café")
         self.assertEqual(
             decoded["edges"][0]["diagnostic"], "Edge Diagnostic  With  Spaces"
         )
@@ -13429,7 +13429,7 @@ class ReferenceTraversalOutputSerializationTests(unittest.TestCase):
         self.assertEqual(decoded["diagnostics"][0]["code"], "Structured_Code")
         self.assertEqual(
             decoded["diagnostics"][0]["message"],
-            "Structured message with çağrı and 東京",
+            "Structured message with café and 東京",
         )
         self.assertEqual(decoded["diagnostics"][0]["stage"], "Request_Validation")
 

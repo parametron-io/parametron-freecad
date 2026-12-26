@@ -240,11 +240,11 @@ class CanonicalOrderingTests(unittest.TestCase):
 
     def test_non_ascii_text_is_utf8_unescaped(self) -> None:
         payload = valid_mapping()
-        payload["entities"]["components"][0]["displayName"] = "Çağrı 東京"
+        payload["entities"]["components"][0]["displayName"] = "Café 東京"
 
         data = canonical_capture_bytes(payload)
 
-        self.assertIn("Çağrı 東京".encode("utf-8"), data)
+        self.assertIn("Café 東京".encode("utf-8"), data)
         self.assertNotIn(b"\\u", data)
 
 

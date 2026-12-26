@@ -186,9 +186,9 @@ class SuccessfulParsingTests(unittest.TestCase):
         self.assertEqual(result.property_name, "CustomProp")
 
     def test_unicode_preserved(self) -> None:
-        result = self._parse("Ürün.Genişlik")
-        self.assertEqual(result.object_name, "Ürün")
-        self.assertEqual(result.property_name, "Genişlik")
+        result = self._parse("Produkt.Größe")
+        self.assertEqual(result.object_name, "Produkt")
+        self.assertEqual(result.property_name, "Größe")
 
     def test_leading_whitespace_in_object_name_not_trimmed(self) -> None:
         # Implementation accepts any non-empty segment — no silent normalization.
