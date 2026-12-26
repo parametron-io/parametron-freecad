@@ -27,7 +27,7 @@ from parametron_freecad.capture import (
 
 class SemanticNameRulesTests(unittest.TestCase):
     def test_accepts_dsl_identifier_names(self) -> None:
-        for name in ("Enclosure", "boxLength", "a1_B2", "Oz", "ölçü"):
+        for name in ("Enclosure", "boxLength", "a1_B2", "Oz", "größe"):
             with self.subTest(name=name):
                 self.assertEqual(validate_semantic_name(name), name)
 

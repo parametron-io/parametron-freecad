@@ -50,17 +50,17 @@ class CanonicalJsonTests(unittest.TestCase):
         self.assertNotIn(", ", result)
 
     def test_dumps_canonical_preserves_non_ascii_unescaped(self) -> None:
-        value = {"message": "çağrı 東京"}
+        value = {"message": "café 東京"}
 
         result = dumps_canonical(value)
 
-        self.assertEqual(result, '{"message":"çağrı 東京"}\n')
+        self.assertEqual(result, '{"message":"café 東京"}\n')
         self.assertNotIn("\\u", result)
 
     def test_write_canonical_json_writes_utf8_bytes_matching_dumps(
         self,
     ) -> None:
-        value = {"message": "çağrı 東京", "value": 7}
+        value = {"message": "café 東京", "value": 7}
 
         with tempfile.TemporaryDirectory() as tmp_dir:
             path = Path(tmp_dir) / "result.json"
